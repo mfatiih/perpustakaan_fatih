@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Frontend Perpustakaan</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; background-color: #f0f2f5; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        input { width: 100%; padding: 10px; margin: 5px 0; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; border: none; padding: 10px; width: 100%; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .book-item { border-bottom: 1px solid #ddd; padding: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>📚selamat datang di perpustakaan fatih</h2>
+        <input type="text" id="judul" placeholder="Judul Buku">
+        <input type="text" id="penulis" placeholder="Penulis">
+        <input type="number" id="tahun" placeholder="Tahun Terbit">
+        <button onclick="tambahBuku()">Simpan Buku</button>
+    </div>
+
+    <div class="card">
+        <h3>Daftar Buku</h3>
+        <div id="daftar-buku">Memuat data...</div>
+    </div>
+
+    <script>
+        
+        const API_URL = 'http://localhost:8083/api.php';
+
+        
+        async function tambahBuku() {
+            const data = {
+                judul: document.getElementById('judul').value,
+                penulis: document.getElementById('penulis').value,
+                tahun: document.getElementById('tahun').value
+            };
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            loadBuku(); 
+        }
+
+        
+        async function loadBuku() {
+            const response = await fetch(API_URL);
+            const buku = await response.json();
+            
+            let html = '';
+            buku.forEach(b => {
+                html += `<div class="book-item">
+                            <strong>${b.judul}</strong><br>
+                            <small>${b.penulis} (${b.tahun})</small>
+                         </div>`;
+            });
+            document.getElementById('daftar-buku').innerHTML = html;
+        }
+
+        loadBuku();
+    </script>
+</body>
+</html>
